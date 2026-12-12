@@ -4,15 +4,19 @@ Código del **péndulo invertido autocontrolado** para un **ESP32 DevKitC**. Cad
 
 ## Controladores
 
-Los tres usan el mismo sensor, los mismos motores, los mismos pines y el mismo periodo de control. **Solo cambia cómo se calcula la señal de salida.**
+Los tres usan el mismo sensor, los mismos motores, los mismos pines y el mismo periodo de control. **Solo cambia cómo está escrito el cálculo de la señal de salida.**
 
 | Código | Qué hace |
 |---|---|
 | [`03_PID_derivada_filtrada_original`](03_PID_derivada_filtrada_original/03_PID_derivada_filtrada_original.ino) | **El controlador original del robot.** En realidad es un **PD**: la parte proporcional usa el error del ángulo, y la derivativa usa directamente la velocidad angular del giroscopio, suavizada con un filtro pasa-bajos para reducir el ruido. No tiene acción integral. |
-| [`01_PID_directo`](01_PID_directo/01_PID_directo.ino) | **PID discreto en forma directa.** Calcula por separado la parte proporcional (error actual), la integral (suma de errores) y la derivativa (diferencia entre el error actual y el anterior), y luego las suma. Es la versión más fácil de entender. |
-| [`02_PID_IIR`](02_PID_IIR/02_PID_IIR.ino) | **PID en forma incremental, como un filtro IIR.** Usa el error actual, los dos anteriores y la salida anterior con tres coeficientes (`A0`, `A1`, `A2`) calculados a partir de `Kp`, `Ki`, `Kd` y el periodo de muestreo. Necesita pocas operaciones, por eso es habitual en sistemas digitales. |
+| [`01_PID_directo`](01_PID_directo/01_PID_directo.ino) | **PID discreto en forma directa.** Calcula por separado la parte proporcional (`Kp` por el error), la integral (`Ki` por la suma de errores, con un límite) y la derivativa (`-Kd` por la velocidad angular filtrada del giroscopio, igual que en el original), y luego las suma. Es la versión más fácil de entender. |
+| [`02_PID_IIR`](02_PID_IIR/02_PID_IIR.ino) | **PID en forma incremental (recursiva).** Cada ciclo parte de la salida anterior y le suma los incrementos `Kp·(e[k] − e[k−1]) + Ki·T·e[k] − Kd·(ω[k] − ω[k−1])`, donde `e` es el error del ángulo, `T` el periodo de muestreo y `ω` la velocidad angular filtrada del giroscopio. En el primer ciclo, y después de cada reinicio, calcula la salida directamente como `Kp·e − Kd·ω`. |
 
-Las ganancias se ajustaron probando: **`Kp = 10`** y **`Kd = 2`**. En los controladores 01 y 02, `Ki` empieza en `0`, así que funcionan como un PD hasta que se le da otro valor. No se comportan exactamente igual que el original, porque calculan la derivada a partir del error y no con el giroscopio.
+Las ganancias se ajustaron probando: **`Kp = 10`** y **`Kd = 2`**. Los controladores 01 y 02 tienen además `Ki`, pero vale `0`. Con `Ki = 0`, **los tres programas calculan la misma ley de control**:
+
+`u = Kp·e − Kd·ω`
+
+donde `e` es el error del ángulo (con la zona muerta de ±0,1° alrededor de la vertical) y `ω` la velocidad angular filtrada. En el 02 también es así: al ir sumando los incrementos ciclo a ciclo, los valores anteriores se cancelan y queda la misma expresión; solo puede haber diferencias mínimas por el redondeo acumulado de la coma flotante. Por eso son **tres implementaciones del mismo controlador**: lo que cambia entre archivos es cómo está escrito el cálculo, no la ley que se aplica. Los tres convierten luego la salida en PWM de la misma forma.
 
 ### Parámetros comunes
 
@@ -38,6 +42,8 @@ En la carpeta `pruebas/` hay dos programas para comprobar cada parte por separad
 | PWMA | 32 | | BIN2 | 14 |
 | AIN1 | 25 | | PWMB | 12 |
 | AIN2 | 33 | | | |
+
+Estos son los pines que declara el código. En la PCB (KiCad), en cambio, **AIN1 va a IO33 y AIN2 a IO25**: el código los tiene al revés. AIN1 y AIN2 solo sirven para elegir el sentido de giro del motor A (el código pone uno en alto y el otro en bajo según el signo de la velocidad), así que este cruce solo invierte el sentido de giro de ese canal respecto a lo que indica el código. La velocidad (PWMA, GPIO32) no cambia.
 
 ## Requisitos
 

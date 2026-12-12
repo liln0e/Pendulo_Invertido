@@ -2,7 +2,7 @@
 
 Este documento recoge la información técnica general del proyecto de **péndulo invertido autocontrolado (self-balancing robot)**, incluyendo la arquitectura del sistema, el diseño mecánico, la electrónica y el software implementado para el control del robot.
 
-El objetivo principal del sistema es mantener el equilibrio de forma autónoma mediante un controlador **PID**, capaz de corregir la inclinación del robot actuando sobre los motores en tiempo real.
+El objetivo principal del sistema es mantener el equilibrio de forma autónoma mediante un controlador **PD** (los programas se llaman PID, pero la acción integral está desactivada, con `Ki = 0`), capaz de corregir la inclinación del robot actuando sobre los motores en tiempo real.
 
 ---
 
@@ -11,21 +11,18 @@ El objetivo principal del sistema es mantener el equilibrio de forma autónoma m
 El robot implementa un sistema de control en lazo cerrado compuesto por las siguientes etapas:
 
 1. **Captura de inclinación** mediante una unidad IMU (**MPU6050**).
-2. **Estimación del ángulo** utilizando acelerómetro y giroscopio.
-3. **Filtrado de señal** mediante un **filtro complementario**.
-4. **Cálculo de la acción de control PID**.
-5. **Actuación sobre los motores** para recuperar la posición vertical.
+2. **Estimación del ángulo** mediante un **filtro complementario**, que combina el acelerómetro y el giroscopio.
+3. **Cálculo de la acción de control PD**.
+4. **Actuación sobre los motores** para recuperar la posición vertical.
 
 El flujo simplificado del sistema es el siguiente:
 
 ```txt
 MPU6050
     ↓
-Estimación del ángulo
+Estimación del ángulo (filtro complementario)
     ↓
-Filtro complementario
-    ↓
-Control PID
+Control PD
     ↓
 Driver TB6612FNG
     ↓
@@ -86,30 +83,29 @@ El software del robot se ejecuta sobre una **ESP32**, encargándose de procesar 
 Las funcionalidades principales implementadas son:
 
 - Lectura del sensor **MPU6050**.
-- Estimación del ángulo de inclinación.
-- Aplicación de un **filtro complementario**.
-- Implementación del **control PID discreto**.
+- Estimación del ángulo de inclinación mediante un **filtro complementario**.
+- Implementación del **control PD discreto**.
 - Generación de señales de control para los motores.
 - Ajuste y depuración mediante monitor serie.
 
-Durante el desarrollo se implementaron tres versiones del controlador para comparar su comportamiento, su estabilidad y su sensibilidad al ruido:
+Durante el desarrollo se escribieron tres versiones del controlador:
 
 - **Controlador original (PD con derivada filtrada):** la acción derivativa se obtiene directamente de la velocidad angular del giroscopio, suavizada con un filtro pasa-bajos. Es el que se usó en el robot, con `Kp = 10` y `Kd = 2`, ajustados de forma experimental.
-- **PID directo:** calcula por separado las acciones proporcional, integral y derivativa. La derivada sale de la diferencia entre el error actual y el anterior.
-- **PID IIR:** el mismo PID escrito como una ecuación incremental, con tres coeficientes (`A0`, `A1`, `A2`).
+- **PID directo:** calcula por separado las acciones proporcional, integral y derivativa, y las suma. La derivativa también sale de la velocidad angular filtrada del giroscopio (`-Kd·ω`), como en el original.
+- **PID IIR:** el mismo PID escrito en forma incremental: cada salida es la anterior más los incrementos `Kp·(e[k] − e[k−1]) + Ki·T·e[k] − Kd·(ω[k] − ω[k−1])`, también con la velocidad angular del giroscopio.
 
-En los dos últimos, `Ki` empieza en 0, así que funcionan como un PD hasta que se le da otro valor. El bucle de control se ejecuta cada **5 ms** (200 Hz). Hay vídeos del robot con cada controlador en la [página de fotos y vídeos](fotos.md), y el detalle de cada código en [`software/`](software/README.md).
+En los dos últimos, `Ki` vale 0. Con `Ki = 0`, las tres versiones calculan la misma ley de control, `u = Kp·e − Kd·ω` (`e`: error del ángulo; `ω`: velocidad angular filtrada). En la forma incremental los valores anteriores se cancelan al ir sumando los incrementos, así que el resultado es el mismo, salvo diferencias mínimas por el redondeo de la coma flotante. Es decir, son tres implementaciones del mismo controlador: lo que cambia entre archivos es cómo está escrito el cálculo, no la ley que se aplica.
+
+El bucle de control se ejecuta cada **5 ms** (200 Hz). Hay vídeos del robot con cada versión en la [página de fotos y vídeos](fotos.md), y el detalle de cada código en [`software/`](software/README.md).
 
 La lógica simplificada del software es:
 
 ```txt
 Lectura IMU
     ↓
-Estimación de inclinación
+Estimación de inclinación (filtro complementario)
     ↓
-Filtro complementario
-    ↓
-Cálculo PID
+Cálculo PD
     ↓
 Control de motores
     ↓
@@ -135,9 +131,13 @@ Al contrastar la PCB (`Pendulo_Inverso.kicad_pcb`) con el pinout, vemos que **el
 | SCL | IO0 (pin 25 de la placa) | **GPIO22** (pin 36) |
 | SDA | IO2 (pin 24 de la placa) | **GPIO21** (pin 33) |
 
-El resto de conexiones son correctas: las siete señales del driver de motores (PWMA, AIN1, AIN2, STBY, BIN1, BIN2 y PWMB, en IO32, IO33, IO25, IO26, IO27, IO14 e IO12), la alimentación de 3,3 V y 5 V y las masas. La huella del ESP32 también sigue el mismo orden de pines que la placa real.
+El resto de conexiones van a pines válidos: las siete señales del driver de motores (PWMA, AIN1, AIN2, STBY, BIN1, BIN2 y PWMB, en IO32, IO33, IO25, IO26, IO27, IO14 e IO12), la alimentación de 3,3 V y 5 V y las masas. La huella del ESP32 también sigue el mismo orden de pines que la placa real.
 
-Además de no ser los pines I2C del pinout, **IO0 e IO2 son pines de arranque** (*strapping pins*) del ESP32. Su nivel al encenderse decide cómo arranca la placa. Las resistencias *pull-up* del módulo del MPU6050 conectadas a ellos pueden impedir programar el ESP32 o hacer que no arranque bien.
+> **Nota sobre AIN1 y AIN2:** en la PCB, AIN1 va a IO33 y AIN2 a IO25, pero el código declara `AIN1 = 25` y `AIN2 = 33`, es decir, al revés. AIN1 y AIN2 solo eligen el sentido de giro del motor A (el código pone uno en alto y el otro en bajo según el signo de la velocidad), así que este cruce solo invierte el sentido de giro de ese canal respecto a lo que indica el código. La velocidad (PWMA, IO32) no se ve afectada.
+
+Además de no ser los pines I2C del pinout, **IO0 e IO2 son pines de arranque** (*strapping pins*) del ESP32: su nivel al encenderse decide cómo arranca la placa. En IO0, un *pull-up* corresponde al arranque normal, así que no es lo que da problemas. El problema es **IO2**, que tiene que estar en bajo (o sin conectar) para poder entrar en modo de programación: si la resistencia *pull-up* del módulo del MPU6050 lo mantiene en alto, puede impedir programar el ESP32.
+
+Además, **PWMB va a IO12 (MTDI), que también es un pin de arranque**: si está en alto al encenderse, el ESP32 configura la memoria flash a 1,8 V y, en placas con flash de 3,3 V como la DevKitC, puede no arrancar. Hay que evitar que nada lo ponga en alto durante el arranque; en una siguiente versión de la PCB es más seguro usar otro pin para PWMB.
 
 Como IO0/IO2 y GPIO21/GPIO22 están en la misma fila de pines del ESP32, lo arreglamos a mano sin fabricar otra placa:
 
@@ -159,6 +159,14 @@ Así que **conectamos los dos motores a la salida del TB6612FNG que seguía func
 
 ---
 
+# Limitaciones
+
+- **Alimentación del LM7805:** en la PCB, la pila de 4,5 V va a la entrada (VI) del LM7805, y su salida (VO) al pin de 5 V del ESP32. Un 7805 necesita unos 7 V a la entrada para dar 5 V estables, así que con 4,5 V no puede entregar 5 V: su salida queda por debajo de la tensión de la pila. Este documento no recoge qué tensión llegaba realmente al ESP32. Para corregirlo, se puede alimentar el regulador con una batería de más tensión (por ejemplo, una 2S de litio, de unos 7,4 V, teniendo en cuenta que esa misma tensión llega a los motores a través del driver) o usar un regulador de baja caída (LDO) de 3,3 V conectado al pin de 3,3 V del ESP32.
+- **Sin encoders en las ruedas:** el robot solo mide la inclinación, no cuánto giran las ruedas. Por eso no controla su posición ni su velocidad, y se desplaza (deriva) mientras se equilibra.
+- **Dos motores en un solo canal del driver:** después de la avería, los dos motores TT comparten un canal del TB6612FNG, que admite unos 1,2 A continuos por canal. Ese canal tiene que dar la corriente de los dos motores a la vez, y el robot ya no puede girar ni compensar diferencias entre las ruedas.
+
+---
+
 # Organización del repositorio
 
 El proyecto se organiza en distintas carpetas para separar la documentación y facilitar el desarrollo:
@@ -170,6 +178,7 @@ Pendulo_Invertido/
 ├── LICENSE
 ├── costes.md
 ├── documentacion.md
+├── fotos.md
 │
 ├── assets/
 ├── electronica/

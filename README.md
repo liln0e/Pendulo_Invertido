@@ -32,28 +32,30 @@
 
 Proyecto de la asignatura **Teoría de control** del Grado en Robótica.
 
-Robot de dos ruedas que **se mantiene en equilibrio por sí solo**. Un sensor **MPU6050** mide la inclinación, un **filtro complementario** junta los datos del acelerómetro y del giroscopio, y un controlador **PID** que corre en una **ESP32** mueve los motores en tiempo real para devolver el robot a la vertical.
+Robot de dos ruedas que **se mantiene en equilibrio por sí solo**. Un sensor **MPU6050** mide la inclinación, un **filtro complementario** junta los datos del acelerómetro y del giroscopio, y un controlador **PD** (los programas se llaman PID, pero se usan con `Ki = 0`) que corre en una **ESP32** mueve los motores en tiempo real para devolver el robot a la vertical.
 
 - **Electrónica:** PCB propia diseñada en KiCad y fabricada en JLCPCB.
 - **Mecánica:** chasis modelado en Fusion 360 e impreso en 3D, con el centro de gravedad bajo.
-- **Software:** tres versiones del controlador PID para comparar su estabilidad y cómo responden al ruido.
+- **Software:** tres implementaciones del mismo controlador (la original, la forma directa y la forma incremental), con `Kp = 10` y `Kd = 2`.
 - **Coste:** unos **20,60 €** en materiales.
 
 ## 🔁 Cómo funciona
 
 ```txt
-MPU6050 → Estimación del ángulo → Filtro complementario → PID → TB6612FNG → Motores
-   ↑                                                                          │
-   └──────────────────────────── corrección de la inclinación ←───────────────┘
+MPU6050 → Estimación del ángulo (filtro complementario) → PD → TB6612FNG → Motores
+   ↑                                                                         │
+   └──────────────────────────── corrección de la inclinación ←──────────────┘
 ```
 
 | Controlador | Qué hace |
 |---|---|
 | [`03_PID_derivada_filtrada_original`](software/03_PID_derivada_filtrada_original/03_PID_derivada_filtrada_original.ino) | **El que usó el robot.** Un PD: la derivada sale del giroscopio, suavizada con un filtro pasa-bajos. `Kp = 10`, `Kd = 2`. |
-| [`01_PID_directo`](software/01_PID_directo/01_PID_directo.ino) | PID discreto con las acciones P, I y D calculadas por separado. |
-| [`02_PID_IIR`](software/02_PID_IIR/02_PID_IIR.ino) | El mismo PID escrito como una ecuación incremental (filtro IIR). |
+| [`01_PID_directo`](software/01_PID_directo/01_PID_directo.ino) | PID en forma directa: suma por separado las acciones P, I y D. La D también sale del giroscopio filtrado, como en el original. |
+| [`02_PID_IIR`](software/02_PID_IIR/02_PID_IIR.ino) | El mismo PID en forma incremental: cada salida es la anterior más los incrementos de P, I y D (la D, también con el giroscopio). |
 
-El bucle de control se ejecuta cada **5 ms** (200 Hz). Hay vídeos del robot equilibrándose con cada controlador en la [página de fotos y vídeos](fotos.md).
+Con `Ki = 0`, que es el valor que tienen 01 y 02, los tres calculan la misma ley de control, `u = Kp·e − Kd·ω` (`e`: error del ángulo; `ω`: velocidad angular filtrada del giroscopio). Son tres formas de escribir el mismo controlador; el detalle está en [`software/`](software/README.md).
+
+El bucle de control se ejecuta cada **5 ms** (200 Hz). Hay vídeos del robot equilibrándose con cada versión en la [página de fotos y vídeos](fotos.md).
 
 ## 🧩 Problemas y soluciones
 
@@ -98,7 +100,7 @@ Pendulo_Invertido/
 
 1. Instala en el Arduino IDE el **core de ESP32 versión 3.x**. Los controladores leen el MPU6050 directamente por I2C, así que no necesitan librerías externas.
 2. Abre la carpeta del controlador que quieras de [`software/`](software/README.md), selecciona la placa **ESP32 Dev Module** y súbelo.
-3. Para ajustar el controlador, cambia `Kp`, `Ki` y `Kd` al principio del código (por defecto `Kp = 10`, `Kd = 2` y `Ki = 0`). Con el monitor serie puedes ver el ángulo mientras pruebas.
+3. Para ajustar el controlador, cambia `Kp` y `Kd` al principio del código (por defecto `Kp = 10` y `Kd = 2`). `Ki` solo existe en 01 y 02, y vale `0`. Con el monitor serie puedes ver el ángulo mientras pruebas.
 4. Si es la primera vez, usa antes los [programas de prueba](software/README.md#pruebas-de-hardware) para comprobar el sensor y los motores por separado.
 
 ## 👥 Equipo

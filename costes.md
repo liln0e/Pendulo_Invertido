@@ -6,7 +6,7 @@ El objetivo del proyecto fue desarrollar un sistema funcional utilizando **compo
 
 ---
 
-# Desglose de materiales
+## Desglose de materiales
 
 | Componente | Cantidad | Precio (€) | Comentarios |
 |------------|-----------|-------------|--------------|
@@ -17,14 +17,14 @@ El objetivo del proyecto fue desarrollar un sistema funcional utilizando **compo
 | **LM7805** | 1 | 1,45 | Regulador de tensión |
 | **PCB personalizada (JLCPCB)** | 1 | ≈ 2,87 | Coste real aproximado por unidad |
 | **Pila plana 3R12 4,5 V** | 1 | 5,99 | Alimentación del sistema |
-| **Condensador 0.1 µF** | 1 | 0,00 | Material de laboratorio |
-| **Condensador equivalente 0.33 µF** | 1 conjunto | 0,00 | Implementado con 0.22 µF + 0.11 µF |
+| **Condensador 0,1 µF** | 1 | 0,00 | Material de laboratorio |
+| **Condensador equivalente 0,33 µF** | 1 conjunto | 0,00 | Implementado con 0,22 µF + 0,11 µF |
 | **Borneras de 2 pines** | 3 | 0,00 | Material de laboratorio |
 | **Chasis impreso 3D** | 1 | 0,00 | Fabricado en la universidad |
 
 ---
 
-# Coste total aproximado
+## Coste total aproximado
 
 Considerando únicamente los materiales realmente utilizados en el robot:
 
@@ -34,9 +34,9 @@ Considerando únicamente los materiales realmente utilizados en el robot:
 
 ---
 
-# Notas
+## Notas
 
 - La **PCB fue diseñada específicamente para el proyecto** y fabricada mediante **JLCPCB**. El coste reflejado corresponde a una unidad individual del pedido realizado.
-- El condensador de **0.33 µF no estaba disponible**, por lo que se implementó correctamente conectando **0.22 µF y 0.11 µF en paralelo**.
+- El condensador de **0,33 µF no estaba disponible**, por lo que se implementó correctamente conectando **0,22 µF y 0,11 µF en paralelo**.
 - El **chasis fue diseñado e impreso en 3D en la universidad**, reduciendo significativamente el coste total del proyecto.
 - Se priorizó el uso de **componentes económicos y reutilizables**, manteniendo un equilibrio entre funcionalidad y bajo coste.

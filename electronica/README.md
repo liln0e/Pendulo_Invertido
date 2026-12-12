@@ -7,7 +7,7 @@ Esta carpeta contiene los archivos del diseño electrónico del **péndulo inver
 - `Pendulo_Inverso.kicad_sch` → Esquemático electrónico del sistema.
 - `Pendulo_Inverso.kicad_pcb` → Diseño de la PCB.
 
-Los dos archivos se abren directamente con KiCad: el Editor de esquemáticos y el Editor de PCB.
+Los dos archivos se abren directamente con KiCad: el Editor de esquemáticos y el Editor de PCB. Hace falta **KiCad 10** o posterior: se guardaron con la versión 10.0 (formato `20260306` en el esquemático y `20260206` en la PCB), y las versiones anteriores de KiCad no pueden abrirlos.
 
 ## Descripción
 

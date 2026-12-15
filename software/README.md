@@ -16,7 +16,7 @@ Las ganancias se ajustaron probando: **`Kp = 10`** y **`Kd = 2`**. Los controlad
 
 `u = Kp·e − Kd·ω`
 
-donde `e` es el error del ángulo (con la zona muerta de ±0,1° alrededor de la vertical) y `ω` la velocidad angular filtrada. En el 02 también es así: al ir sumando los incrementos ciclo a ciclo, los valores anteriores se cancelan y queda la misma expresión; solo puede haber diferencias mínimas por el redondeo acumulado de la coma flotante. Por eso son **tres implementaciones del mismo controlador**: lo que cambia entre archivos es cómo está escrito el cálculo, no la ley que se aplica. Los tres convierten luego la salida en PWM de la misma forma.
+donde `e` es el error del ángulo con una zona muerta de ±0,1° alrededor de la vertical (dentro de la banda vale 0; fuera, `e = e_real − 0,1°·signo(e_real)`, así que no salta de golpe al salir de ella) y `ω` la velocidad angular filtrada. En el 02 también es así: al ir sumando los incrementos ciclo a ciclo, los valores anteriores se cancelan y queda la misma expresión; solo puede haber diferencias mínimas por el redondeo acumulado de la coma flotante. Por eso son **tres implementaciones del mismo controlador**: lo que cambia entre archivos es cómo está escrito el cálculo, no la ley que se aplica. Los tres convierten luego la salida en PWM de la misma forma.
 
 ### Parámetros comunes
 

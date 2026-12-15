@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <b>Robot autoequilibrado de dos ruedas con ESP32 y control PID</b><br>
+  <b>Robot autoequilibrado de dos ruedas con ESP32 y control PD</b><br>
   Grado en Robótica · Escola Politécnica Superior de Enxeñaría (EPSE) · USC<br>
   Asignatura: <a href="https://www.usc.gal/es/estudios/grados/ingenieria-arquitectura/grado-robotica-2a-edicion/20252026/teoria-control-19946-19042-2-105704">Teoría de control</a> (curso 2025/2026)
 </p>

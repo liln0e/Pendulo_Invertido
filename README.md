@@ -108,7 +108,7 @@ Pendulo_Invertido/
 | Integrante |
 |---|
 | **Carla Freire Muíño** · [@carlafreeire](https://github.com/carlafreeire) |
-| **Noelia Castro** · [@liln0e](https://github.com/liln0e) |
+| **Noelia Castro Rodríguez** · [@liln0e](https://github.com/liln0e) |
 
 ## 📜 Licencia
 

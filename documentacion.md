@@ -1,12 +1,12 @@
 # Documentación técnica del proyecto
 
-Este documento recoge la información técnica general del proyecto de **péndulo invertido autocontrolado (self-balancing robot)**, incluyendo la arquitectura del sistema, el diseño mecánico, la electrónica y el software implementado para el control del robot.
+Este documento recoge la información técnica general del proyecto de **péndulo invertido autoequilibrado** (*self-balancing robot*), incluyendo la arquitectura del sistema, el diseño mecánico, la electrónica y el software implementado para el control del robot.
 
 El objetivo principal del sistema es mantener el equilibrio de forma autónoma mediante un controlador **PD** (los programas se llaman PID, pero la acción integral está desactivada, con `Ki = 0`), capaz de corregir la inclinación del robot actuando sobre los motores en tiempo real.
 
 ---
 
-# Arquitectura general del sistema
+## Arquitectura general del sistema
 
 El robot implementa un sistema de control en lazo cerrado compuesto por las siguientes etapas:
 
@@ -35,7 +35,7 @@ El sistema realiza un procesamiento continuo de los datos de inclinación y ajus
 
 ---
 
-# Diseño mecánico
+## Diseño mecánico
 
 La parte mecánica del robot se diseñó con el objetivo de obtener una estructura **compacta, ligera y estable**, favoreciendo un **centro de gravedad bajo** para mejorar el comportamiento dinámico del sistema.
 
@@ -53,7 +53,7 @@ El diseño final permite alojar de forma compacta todos los elementos del sistem
 
 ---
 
-# Diseño electrónico
+## Diseño electrónico
 
 La electrónica del robot fue diseñada sobre una **PCB personalizada desarrollada en KiCad**, permitiendo integrar los distintos módulos del sistema en una única placa.
 
@@ -76,7 +76,7 @@ La PCB integra alimentación, control y conexiones de potencia necesarias para e
 
 ---
 
-# Diseño software
+## Diseño del software
 
 El software del robot se ejecuta sobre una **ESP32**, encargándose de procesar la información procedente del sensor y aplicar la lógica de control necesaria para mantener el equilibrio.
 
@@ -114,11 +114,11 @@ Corrección del equilibrio
 
 ---
 
-# Problemas encontrados y soluciones
+## Problemas encontrados y soluciones
 
 Como en cualquier prototipo, no todo salió bien a la primera. Estos son los dos problemas principales y cómo los resolvimos.
 
-## Salidas del ESP32 mal asignadas en la PCB
+### Pines del ESP32 mal asignados en la PCB
 
 Al montar la placa descubrimos, **comparando el diseño con el pinout del ESP32**, que habíamos asignado mal algunas salidas del ESP32 en la PCB.
 
@@ -147,7 +147,7 @@ Como IO0/IO2 y GPIO21/GPIO22 están en la misma fila de pines del ESP32, lo arre
 
 Con los puentes la placa funcionó correctamente. En el [vídeo del puente](assets/videos/puente_pcb.mp4) se ven los hilos bajo el celo. En una siguiente versión de la PCB habría que conectar SDA a GPIO21 y SCL a GPIO22 directamente en el diseño de KiCad.
 
-## Pin del driver quemado
+### Pin del driver quemado
 
 El robot funcionaba perfectamente, hasta que dejó de hacerlo: **un cortocircuito quemó una de las salidas del driver TB6612FNG**, la que movía una de las ruedas.
 
@@ -159,7 +159,7 @@ Así que **conectamos los dos motores a la salida del TB6612FNG que seguía func
 
 ---
 
-# Limitaciones
+## Limitaciones
 
 - **Alimentación del LM7805:** en la PCB, la pila de 4,5 V va a la entrada (VI) del LM7805, y su salida (VO) al pin de 5 V del ESP32. Un 7805 necesita unos 7 V a la entrada para dar 5 V estables, así que con 4,5 V no puede entregar 5 V: su salida queda por debajo de la tensión de la pila. Este documento no recoge qué tensión llegaba realmente al ESP32. Para corregirlo, se puede alimentar el regulador con una batería de más tensión (por ejemplo, una 2S de litio, de unos 7,4 V, teniendo en cuenta que esa misma tensión llega a los motores a través del driver) o usar un regulador de baja caída (LDO) de 3,3 V conectado al pin de 3,3 V del ESP32.
 - **Sin encoders en las ruedas:** el robot solo mide la inclinación, no cuánto giran las ruedas. Por eso no controla su posición ni su velocidad, y se desplaza (deriva) mientras se equilibra.
@@ -167,7 +167,7 @@ Así que **conectamos los dos motores a la salida del TB6612FNG que seguía func
 
 ---
 
-# Organización del repositorio
+## Organización del repositorio
 
 El proyecto se organiza en distintas carpetas para separar la documentación y facilitar el desarrollo:
 

@@ -1,6 +1,6 @@
 # Costes y materiales
 
-En este documento se recoge el coste aproximado de los materiales empleados para la construcción del robot tipo **péndulo invertido (self-balancing robot)**.
+En este documento se recoge el coste aproximado de los materiales empleados para la construcción del robot tipo **péndulo invertido** (*self-balancing robot*).
 
 El objetivo del proyecto fue desarrollar un sistema funcional utilizando **componentes económicos y fácilmente accesibles**, complementados con recursos proporcionados por la universidad, como la impresión 3D y parte del material electrónico.
 

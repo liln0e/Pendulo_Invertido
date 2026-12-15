@@ -12,7 +12,7 @@ Proceso de diseño, fabricación y montaje del péndulo invertido, y el robot fu
 | ▶ [PID directo](assets/videos/pid_directo.mp4) | El robot con el PID discreto en forma directa | 32 s |
 | ▶ [PID IIR](assets/videos/pid_iir.mp4) | El robot con el PID en forma incremental (IIR) | 25 s |
 | ▶ [Estructura del robot](assets/videos/estructura_robot.mp4) | El chasis, los motores y la electrónica montada | 24 s |
-| ▶ [Puente en la PCB](assets/videos/puente_pcb.mp4) | Los puentes de hilo de cobre que corrigen las líneas I2C, aislados con celo ([explicación](documentacion.md#salidas-del-esp32-mal-asignadas-en-la-pcb)) | 11 s |
+| ▶ [Puente en la PCB](assets/videos/puente_pcb.mp4) | Los puentes de hilo de cobre que corrigen las líneas I2C, aislados con celo ([explicación](documentacion.md#pines-del-esp32-mal-asignados-en-la-pcb)) | 11 s |
 
 ---
 

@@ -22,6 +22,10 @@ donde `e` es el error del ángulo con una zona muerta de ±0,1° alrededor de la
 
 - Periodo de control: **5 ms** (200 Hz).
 - Ángulo estimado con un **filtro complementario** (acelerómetro y giroscopio), con calibración del giroscopio al arrancar (500 lecturas).
+  - Filtro complementario: `θ[k] = 0,98·(θ[k−1] + ω[k]·Δt) + 0,02·atan2(a_y, a_z)`, con una constante de tiempo de unos 0,25 s.
+  - Velocidad angular para la D, con un filtro pasa-bajos de primer orden: `ω_f[k] = ω_f[k−1] + 0,25·(ω[k] − ω_f[k−1])` (corte de unos 9 Hz a 200 Hz).
+- Unidades: `e` en grados, `ω` en °/s y `u` en cuentas de PWM (±255), así que `Kp = 10` PWM/° y `Kd = 2` PWM/(°/s). PWM mínimo de ±2 y cambio máximo de 10 por ciclo.
+- MPU6050 configurado a ±250 °/s y ±2 g, con su filtro interno de unos 44 Hz.
 - PWM de **20 kHz** y 8 bits, con un límite al cambio de PWM entre ciclos para evitar tirones.
 - Los motores se paran si el robot se inclina más de **50°**.
 - Las dos ruedas reciben siempre la misma velocidad: `moverMotores(velocidad)`.

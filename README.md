@@ -22,7 +22,7 @@
 
 <div align="center">
 
-[Documentación técnica](documentacion.md) · [Costes (≈ 20,60 €)](costes.md) · [Fotos y vídeos](fotos.md) · [Código](software/README.md)
+[Documentación técnica](documentacion.md) · [Costes](costes.md) · [Fotos y vídeos](fotos.md) · [Código](software/README.md)
 
 </div>
 
